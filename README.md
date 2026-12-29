@@ -4,6 +4,12 @@ ESPHome firmware for the **Waveshare ESP32-S3 Knob Touch LCD 1.8"**
 (360×360 round touch display + rotary knob), styled as a Picard-blue
 LCARS terminal for Home Assistant.
 
+## Screenshots
+
+| Clock (primary) | Temp | Light | Tool | Standby |
+|---|---|---|---|---|
+| ![Clock](docs/clock.png) | ![Temp](docs/temp.png) | ![Light](docs/light.png) | ![Tool](docs/tool.png) | ![Standby](docs/standby.png) |
+
 ## Screens
 
 - **CLOCK** (primary) — date and 24-hour time. The left frame column
