@@ -1,0 +1,1039 @@
+# Waveshare ESP32-S3-Knob-Touch-LCD-1.8 (Guition JC3636K518C-I-YR1)
+# ESPHome config: LCARS-styled temperature display + knob light dimmer
+# + tap to toggle + badge avatar idle page.
+#
+# NOTE: this config references command-badge.gif (same folder as this YAML).
+# When copying the config into the ESPHome dashboard, copy that GIF into
+# the ESPHome config folder too, or the build will fail to find it.
+#
+# Hardware setup (pins, display model, touch, encoder) is based on the
+# community configs for this exact board:
+#   - https://github.com/KrX3D/WaveShare-Knob-Esp32S3
+#     (rotary_encoder_custom component, pin_a GPIO8 / pin_b GPIO7)
+#   - https://github.com/christophermnewton/Waveshare_to_ESPHome
+#     (mipi_spi JC3636W518V2, QSPI pins, CST816 touch, backlight GPIO47)
+#   - https://devices.esphome.io/devices/esp32s3-18-inch-jc3636k518c/
+#     (board/PSRAM settings, same pinout)
+#
+# >>> EDIT THESE PLACEHOLDERS <<<
+substitutions:
+  device_name: waveshare-knob
+  friendly_name: "Waveshare Knob"
+  # Outside temperature from an internet weather source.
+  # Confirmed entity: weather.forecast_home, temperature read from its
+  # "temperature" attribute (see the ha_temperature sensor below).
+  temp_entity: weather.forecast_home
+  # Bedroom light the knob dims/toggles.
+  light_entity: light.light_bedroom
+  # Shown after the number. Use "°F" if your sensor reports Fahrenheit.
+  # Just the degree symbol, no C.
+  temp_unit: "°"
+  # Brightness change per knob click, in percent.
+  brightness_step: "5"
+  # Idle time before the standby badge page appears. Any tap or turn
+  # wakes back to the clock page. Set to e.g. "24h" to effectively disable.
+  idle_timeout: "60s"
+
+esphome:
+  name: ${device_name}
+  friendly_name: ${friendly_name}
+  min_version: 2025.5.0
+  name_add_mac_suffix: false
+  on_boot:
+    - priority: -100
+      then:
+        - light.turn_on:
+            id: backlight
+            brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+        - script.execute: idle_timer
+
+esp32:
+  board: esp32-s3-devkitc-1
+  cpu_frequency: 160MHz   # down from 240: less heat, plenty for this UI
+  framework:
+    type: esp-idf
+  flash_size: 16MB
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+logger:
+
+api:
+  encryption:
+    # Generate one in the ESPHome dashboard, or run: openssl rand -base64 32
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    # Encrypted OTA reusing the API encryption key above (ESPHome
+    # 2026.9+ recommends this over an OTA password, which wastes
+    # flash/RAM and only authenticates without encrypting).
+    encryption:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Fallback hotspot if Wi-Fi connection fails
+  ap:
+    ssid: "${friendly_name} Fallback"
+
+captive_portal:
+
+# The knob is not a standard quadrature encoder: each direction is its own
+# switch pulse. KrX3D's custom component handles that; the built-in
+# rotary_encoder platform does not work reliably on this board.
+external_components:
+  - source:
+      type: git
+      url: https://github.com/KrX3D/WaveShare-Knob-Esp32S3
+      ref: main
+    refresh: 1d
+    components: [rotary_encoder_custom]
+
+globals:
+  # Last known light brightness, 0-100. Kept in sync from Home Assistant;
+  # adjusted optimistically on each knob click so the screen reacts at once.
+  - id: brightness_pct
+    type: int
+    initial_value: "50"
+  # Knob screen backlight, 10-100. Set on the control page
+  # (swipe right), persisted across reboots.
+  - id: tap_value
+    type: int
+    initial_value: "0"
+  - id: backlight_pct
+    type: int
+    restore_value: true
+    initial_value: "80"
+  # Touch start point + swipe result, for tap-vs-swipe detection:
+  # swipe_target 1 = swipe up (bedroom page), 0 = swipe down
+  # (temperature page), -1 = tap (toggle light).
+  - id: touch_start_x
+    type: int
+    initial_value: "0"
+  - id: touch_start_y
+    type: int
+    initial_value: "0"
+  - id: touch_last_x
+    type: int
+    initial_value: "0"
+  - id: touch_last_y
+    type: int
+    initial_value: "0"
+  - id: swipe_target
+    type: int
+    initial_value: "-1"
+
+i2c:
+  - id: i2c_bus
+    sda: GPIO11
+    scl: GPIO12
+    frequency: 400kHz
+
+spi:
+  - id: qspi_bus
+    type: quad
+    clk_pin: GPIO13
+    data_pins: [GPIO15, GPIO16, GPIO17, GPIO18]
+
+output:
+  - platform: ledc
+    pin: GPIO47
+    id: backlight_pwm
+
+light:
+  - platform: monochromatic
+    output: backlight_pwm
+    name: "Knob Backlight"
+    id: backlight
+    restore_mode: ALWAYS_ON
+    default_transition_length: 0s
+    initial_state:
+      brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+
+font:
+  - file: "gfonts://Antonio"
+    id: font_temp
+    size: 96
+    glyphs: "0123456789.-°CF:%"
+  - file: "gfonts://Antonio"
+    id: font_label
+    size: 30
+    glyphs: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789% .-°:"
+  # Condensed sans for LCARS pill labels (closest free match to the
+  # LCARS typeface). Uppercase only, as LCARS labels are.
+  - file: "gfonts://Antonio"
+    id: font_lcars
+    size: 20
+    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
+  # Antonio is the LCARS typeface match (the condensed sans the LCARS
+  # guides specify); used big for the clock numerals.
+  - file: "gfonts://Antonio"
+    id: font_clock
+    size: 100
+    glyphs: "0123456789:-"
+
+# Rotating command badge animation for the standby page.
+# 24 frames at 240x240, black background.
+# NOTE: command-badge.gif must sit alongside this YAML in the ESPHome
+# config folder, same as the old badge-avatar.png did.
+animation:
+  - file: command-badge.gif
+    id: badge_avatar
+    type: RGB565
+    resize: 240x240
+
+# Advance the avatar animation, but only while the badge page is showing.
+interval:
+  - interval: 300ms
+    then:
+      - if:
+          condition:
+            display.is_displaying_page: page_badge
+          then:
+            - animation.next_frame: badge_avatar
+            - component.update: knob_lcd
+  # Tick the clock page once a second while it's showing.
+  - interval: 1s
+    then:
+      - if:
+          condition:
+            display.is_displaying_page: page_clock
+          then:
+            - component.update: knob_lcd
+
+# Clock time synced from Home Assistant.
+time:
+  - platform: homeassistant
+    id: ha_time
+    timezone: America/Vancouver
+
+# LCARS Picard palette (the cooler blue/gray variant used in
+# Home Assistant; colors from thelcars.com color guide). Tweak here —
+# every page below references these names. Black background, blue/gray
+# structure, starlight/ghost-gray text, orange-red only for emphasis.
+color:
+  - id: lcars_blue
+    hex: 37A6D1
+  - id: lcars_bright_blue
+    hex: 41C4F7
+  - id: lcars_dark_blue
+    hex: 1C3C55
+  - id: lcars_med_dark_blue
+    hex: 2A7193
+  - id: lcars_dark_gray
+    hex: 2F3749
+  - id: lcars_med_gray
+    hex: 52596E
+  - id: lcars_primary_gray
+    hex: 6D748C
+  - id: lcars_light_gray
+    hex: 9EA5BA
+  - id: lcars_ghost_gray
+    hex: D2D5DF
+  - id: lcars_starlight
+    hex: F3F4F7
+  # Highlight color: Picard blue, not orange (author's call).
+  - id: lcars_accent
+    hex: 41C4F7
+
+display:
+  - platform: mipi_spi
+    id: knob_lcd
+    update_interval: never   # redraw only on explicit component.update
+    model: JC3636W518V2
+    spi_id: qspi_bus
+    data_rate: 80MHz
+    color_order: RGB
+    # Content rotated 90 degrees counter-clockwise on the author's unit.
+    # (270 turned out to be the wrong way on this panel; 90 is CCW
+    # here.) Touch transform below matches, so swipes stay visual.
+    rotation: 90
+    cs_pin: GPIO14
+    reset_pin: GPIO21
+    invert_colors: true
+    dimensions:
+      height: 360
+      width: 360
+    # The FIRST page in this list is what shows at boot. Temperature is
+    # first by default; move page_badge to the top if you'd rather boot
+    # straight to badge (tap/turn still wakes to temperature).
+    pages:
+      # Main page: current temperature, big, LCARS-styled.
+      - id: page_clock
+        lambda: |-
+          it.fill(Color::BLACK);
+          // LCARS frame: elbow column + title arm, segmented blocks,
+          // label rows with D-caps, pill buttons. Artifacts carry the
+          // titles and controls; nothing is just background.
+          auto pill = [&](int x, int y, int w, int h, Color c,
+                          const char *label) {
+            int r = h / 2;
+            it.filled_rectangle(x + r, y, w - h, h, c);
+            it.filled_circle(x + r, y + r, r, c);
+            it.filled_circle(x + w - r, y + r, r, c);
+            if (label != nullptr) {
+              it.print(x + w / 2, y + h / 2, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, label);
+            }
+          };
+          auto frame = [&](const char *title, bool nav) {
+            // Thick top frame bleeding off the round display, so no
+            // straight line shows across the top. 6px black gaps
+            // segment the frame itself (frame spacing).
+            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
+            it.filled_circle(292, 42, 42, id(lcars_blue));
+            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            for (int i = 0; i < 16; i++) {
+              float t0 = 3.14159f + i * 3.14159f / 32.0f;
+              float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
+              // Inner concave elbow curve, centre (98,122), r=38.
+              it.filled_triangle(98, 122,
+                                 98 + (int) (38 * cosf(t0)),
+                                 122 + (int) (38 * sinf(t0)),
+                                 98 + (int) (38 * cosf(t1)),
+                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+            }
+            // Column segments with frame-spacing gaps.
+            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
+            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            // Arm end segment, separated by a frame-spacing gap.
+            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
+            it.print(198, 42, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, title);
+            // Thin segmented bar under the arm.
+            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            if (!nav) {
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "BACK");
+            }
+            if (nav) {
+              // Screen selections in the frame column (tap targets).
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TEMP");
+              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+                       TextAlign::CENTER, "LIGHT");
+              it.print(30, 269, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TOOL");
+            }
+          };
+          auto label_row = [&](int y, const char *label) {
+            it.filled_rectangle(84, y, 132, 32, id(lcars_primary_gray));
+            it.print(208, y + 16, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, label);
+            // D-cap end piece.
+            for (int i = 0; i < 12; i++) {
+              float t0 = -3.14159f / 2 + i * 3.14159f / 12.0f;
+              float t1 = -3.14159f / 2 + (i + 1) * 3.14159f / 12.0f;
+              it.filled_triangle(224, y + 16,
+                                 224 + (int) (16 * cosf(t0)),
+                                 y + 16 + (int) (16 * sinf(t0)),
+                                 224 + (int) (16 * cosf(t1)),
+                                 y + 16 + (int) (16 * sinf(t1)),
+                                 id(lcars_med_dark_blue));
+            }
+          };
+          auto slider = [&](int pct) {
+            for (int i = 0; i < 10; i++) {
+              Color c = id(lcars_dark_gray);
+              if (i * 10 < pct) {
+                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+              }
+              pill(84 + i * 21, 254, 16, 14, c, nullptr);
+            }
+          };
+          frame("CLOCK", true);
+          auto now = id(ha_time).now();
+          if (!now.is_valid()) {
+            it.print(192, 128, id(font_lcars), id(lcars_bright_blue),
+                     TextAlign::CENTER, "SYNCING");
+            it.print(192, 190, id(font_clock), id(lcars_primary_gray),
+                     TextAlign::CENTER, "--:--");
+          } else {
+            it.print(192, 126, id(font_label), id(lcars_primary_gray),
+                     TextAlign::CENTER, now.strftime("%a %d %b").c_str());
+            it.print(192, 194, id(font_clock), id(lcars_accent),
+                     TextAlign::CENTER, now.strftime("%H:%M").c_str());
+          }
+          
+      - id: page_temp
+        lambda: |-
+          it.fill(Color::BLACK);
+          // LCARS frame: elbow column + title arm, segmented blocks,
+          // label rows with D-caps, pill buttons. Artifacts carry the
+          // titles and controls; nothing is just background.
+          auto pill = [&](int x, int y, int w, int h, Color c,
+                          const char *label) {
+            int r = h / 2;
+            it.filled_rectangle(x + r, y, w - h, h, c);
+            it.filled_circle(x + r, y + r, r, c);
+            it.filled_circle(x + w - r, y + r, r, c);
+            if (label != nullptr) {
+              it.print(x + w / 2, y + h / 2, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, label);
+            }
+          };
+          auto frame = [&](const char *title, bool nav) {
+            // Thick top frame bleeding off the round display, so no
+            // straight line shows across the top. 6px black gaps
+            // segment the frame itself (frame spacing).
+            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
+            it.filled_circle(292, 42, 42, id(lcars_blue));
+            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            for (int i = 0; i < 16; i++) {
+              float t0 = 3.14159f + i * 3.14159f / 32.0f;
+              float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
+              // Inner concave elbow curve, centre (98,122), r=38.
+              it.filled_triangle(98, 122,
+                                 98 + (int) (38 * cosf(t0)),
+                                 122 + (int) (38 * sinf(t0)),
+                                 98 + (int) (38 * cosf(t1)),
+                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+            }
+            // Column segments with frame-spacing gaps.
+            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
+            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            // Arm end segment, separated by a frame-spacing gap.
+            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
+            it.print(198, 42, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, title);
+            // Thin segmented bar under the arm.
+            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            if (!nav) {
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "BACK");
+            }
+            if (nav) {
+              // Screen selections in the frame column (tap targets).
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TEMP");
+              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+                       TextAlign::CENTER, "LIGHT");
+              it.print(30, 269, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TOOL");
+            }
+          };
+          auto label_row = [&](int y, const char *label) {
+            it.filled_rectangle(84, y, 132, 32, id(lcars_primary_gray));
+            it.print(208, y + 16, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, label);
+            // D-cap end piece.
+            for (int i = 0; i < 12; i++) {
+              float t0 = -3.14159f / 2 + i * 3.14159f / 12.0f;
+              float t1 = -3.14159f / 2 + (i + 1) * 3.14159f / 12.0f;
+              it.filled_triangle(224, y + 16,
+                                 224 + (int) (16 * cosf(t0)),
+                                 y + 16 + (int) (16 * sinf(t0)),
+                                 224 + (int) (16 * cosf(t1)),
+                                 y + 16 + (int) (16 * sinf(t1)),
+                                 id(lcars_med_dark_blue));
+            }
+          };
+          auto slider = [&](int pct) {
+            for (int i = 0; i < 10; i++) {
+              Color c = id(lcars_dark_gray);
+              if (i * 10 < pct) {
+                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+              }
+              pill(84 + i * 21, 254, 16, 14, c, nullptr);
+            }
+          };
+          frame("OUTSIDE", false);
+          if (isnan(id(ha_temperature).state)) {
+            it.print(192, 150, id(font_label), id(lcars_primary_gray),
+                     TextAlign::CENTER, "Waiting for");
+            it.print(192, 190, id(font_label), id(lcars_primary_gray),
+                     TextAlign::CENTER, "temperature...");
+          } else {
+            it.printf(182, 166, id(font_temp), id(lcars_accent),
+                      TextAlign::CENTER, "%.1f${temp_unit}",
+                      id(ha_temperature).state);
+          }
+          label_row(222, "TEMP");
+      - id: page_brightness
+        lambda: |-
+          it.fill(Color::BLACK);
+          // LCARS frame: elbow column + title arm, segmented blocks,
+          // label rows with D-caps, pill buttons. Artifacts carry the
+          // titles and controls; nothing is just background.
+          auto pill = [&](int x, int y, int w, int h, Color c,
+                          const char *label) {
+            int r = h / 2;
+            it.filled_rectangle(x + r, y, w - h, h, c);
+            it.filled_circle(x + r, y + r, r, c);
+            it.filled_circle(x + w - r, y + r, r, c);
+            if (label != nullptr) {
+              it.print(x + w / 2, y + h / 2, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, label);
+            }
+          };
+          auto frame = [&](const char *title, bool nav) {
+            // Thick top frame bleeding off the round display, so no
+            // straight line shows across the top. 6px black gaps
+            // segment the frame itself (frame spacing).
+            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
+            it.filled_circle(292, 42, 42, id(lcars_blue));
+            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            for (int i = 0; i < 16; i++) {
+              float t0 = 3.14159f + i * 3.14159f / 32.0f;
+              float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
+              // Inner concave elbow curve, centre (98,122), r=38.
+              it.filled_triangle(98, 122,
+                                 98 + (int) (38 * cosf(t0)),
+                                 122 + (int) (38 * sinf(t0)),
+                                 98 + (int) (38 * cosf(t1)),
+                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+            }
+            // Column segments with frame-spacing gaps.
+            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
+            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            // Arm end segment, separated by a frame-spacing gap.
+            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
+            it.print(198, 42, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, title);
+            // Thin segmented bar under the arm.
+            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            if (!nav) {
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "BACK");
+            }
+            if (nav) {
+              // Screen selections in the frame column (tap targets).
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TEMP");
+              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+                       TextAlign::CENTER, "LIGHT");
+              it.print(30, 269, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TOOL");
+            }
+          };
+          auto label_row = [&](int y, const char *label) {
+            it.filled_rectangle(84, y, 132, 32, id(lcars_primary_gray));
+            it.print(208, y + 16, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, label);
+            // D-cap end piece.
+            for (int i = 0; i < 12; i++) {
+              float t0 = -3.14159f / 2 + i * 3.14159f / 12.0f;
+              float t1 = -3.14159f / 2 + (i + 1) * 3.14159f / 12.0f;
+              it.filled_triangle(224, y + 16,
+                                 224 + (int) (16 * cosf(t0)),
+                                 y + 16 + (int) (16 * sinf(t0)),
+                                 224 + (int) (16 * cosf(t1)),
+                                 y + 16 + (int) (16 * sinf(t1)),
+                                 id(lcars_med_dark_blue));
+            }
+          };
+          auto slider = [&](int pct) {
+            for (int i = 0; i < 10; i++) {
+              Color c = id(lcars_dark_gray);
+              if (i * 10 < pct) {
+                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+              }
+              pill(84 + i * 21, 254, 16, 14, c, nullptr);
+            }
+          };
+          frame("BEDROOM", false);
+          it.printf(192, 162, id(font_temp), id(lcars_accent),
+                    TextAlign::CENTER, "%d%%", id(brightness_pct));
+          label_row(216, "BRIGHTNESS");
+          slider(id(brightness_pct));
+          pill(84, 284, 100, 36, id(lcars_dark_gray), "OFF");
+          it.print(134, 302, id(font_lcars), id(lcars_bright_blue),
+                   TextAlign::CENTER, "OFF");
+          pill(192, 284, 100, 36, id(lcars_blue), "ON");
+      - id: page_control
+        lambda: |-
+          it.fill(Color::BLACK);
+          // LCARS frame: elbow column + title arm, segmented blocks,
+          // label rows with D-caps, pill buttons. Artifacts carry the
+          // titles and controls; nothing is just background.
+          auto pill = [&](int x, int y, int w, int h, Color c,
+                          const char *label) {
+            int r = h / 2;
+            it.filled_rectangle(x + r, y, w - h, h, c);
+            it.filled_circle(x + r, y + r, r, c);
+            it.filled_circle(x + w - r, y + r, r, c);
+            if (label != nullptr) {
+              it.print(x + w / 2, y + h / 2, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, label);
+            }
+          };
+          auto frame = [&](const char *title, bool nav) {
+            // Thick top frame bleeding off the round display, so no
+            // straight line shows across the top. 6px black gaps
+            // segment the frame itself (frame spacing).
+            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
+            it.filled_circle(292, 42, 42, id(lcars_blue));
+            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            for (int i = 0; i < 16; i++) {
+              float t0 = 3.14159f + i * 3.14159f / 32.0f;
+              float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
+              // Inner concave elbow curve, centre (98,122), r=38.
+              it.filled_triangle(98, 122,
+                                 98 + (int) (38 * cosf(t0)),
+                                 122 + (int) (38 * sinf(t0)),
+                                 98 + (int) (38 * cosf(t1)),
+                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+            }
+            // Column segments with frame-spacing gaps.
+            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
+            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
+            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            // Arm end segment, separated by a frame-spacing gap.
+            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
+            it.print(198, 42, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, title);
+            // Thin segmented bar under the arm.
+            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            if (!nav) {
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "BACK");
+            }
+            if (nav) {
+              // Screen selections in the frame column (tap targets).
+              it.print(30, 157, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TEMP");
+              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+                       TextAlign::CENTER, "LIGHT");
+              it.print(30, 269, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, "TOOL");
+            }
+          };
+          auto label_row = [&](int y, const char *label) {
+            it.filled_rectangle(84, y, 132, 32, id(lcars_primary_gray));
+            it.print(208, y + 16, id(font_lcars), Color::BLACK,
+                     TextAlign::CENTER_RIGHT, label);
+            // D-cap end piece.
+            for (int i = 0; i < 12; i++) {
+              float t0 = -3.14159f / 2 + i * 3.14159f / 12.0f;
+              float t1 = -3.14159f / 2 + (i + 1) * 3.14159f / 12.0f;
+              it.filled_triangle(224, y + 16,
+                                 224 + (int) (16 * cosf(t0)),
+                                 y + 16 + (int) (16 * sinf(t0)),
+                                 224 + (int) (16 * cosf(t1)),
+                                 y + 16 + (int) (16 * sinf(t1)),
+                                 id(lcars_med_dark_blue));
+            }
+          };
+          auto slider = [&](int pct) {
+            for (int i = 0; i < 10; i++) {
+              Color c = id(lcars_dark_gray);
+              if (i * 10 < pct) {
+                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+              }
+              pill(84 + i * 21, 254, 16, 14, c, nullptr);
+            }
+          };
+          frame("SCREEN", false);
+          it.printf(192, 162, id(font_temp), id(lcars_accent),
+                    TextAlign::CENTER, "%d%%", id(backlight_pct));
+          label_row(216, "BACKLIGHT");
+          slider(id(backlight_pct));
+      # Idle page: badge in a circular LCARS porthole. Appears after
+      # ${idle_timeout} with no tap/turn; any tap or turn wakes back to
+      # the temperature page (and does not toggle/dim on that first input).
+      - id: page_badge
+        lambda: |-
+          it.fill(Color::BLACK);
+          auto pill = [&](int x, int y, int w, int h, Color c,
+                          const char *label) {
+            if (w >= h) {  // horizontal pill
+              int r = h / 2;
+              it.filled_rectangle(x + r, y, w - h, h, c);
+              it.filled_circle(x + r, y + r, r, c);
+              it.filled_circle(x + w - r, y + r, r, c);
+            } else {  // vertical pill
+              int r = w / 2;
+              it.filled_rectangle(x, y + r, w, h - w, c);
+              it.filled_circle(x + r, y + r, r, c);
+              it.filled_circle(x + r, y + h - r, r, c);
+            }
+            if (label != nullptr) {
+              it.print(x + w / 2, y + h / 2, id(font_lcars), Color::BLACK,
+                       TextAlign::CENTER, label);
+            }
+          };
+          // Avatar image is 240x240; centered on the 360x360 screen.
+          it.image(60, 60, id(badge_avatar));
+          pill(105, 312, 150, 26, id(lcars_primary_gray), "STANDBY");
+
+touchscreen:
+  - platform: cst816
+    id: knob_touch
+    i2c_id: i2c_bus
+    display: knob_lcd
+    interrupt_pin: GPIO9
+    reset_pin: GPIO10
+    # Match the display's 90-degree counter-clockwise rotation so a
+    # visual swipe up/left still registers as up/left.
+    transform:
+      swap_xy: true
+      mirror_x: false
+      mirror_y: true
+    # Tap toggles the light; swipe up shows the bedroom page, swipe
+    # down shows the temperature page. On the badge idle page, any
+    # touch just wakes back to the temperature page. Tap-vs-swipe is
+    # decided on release, by how far the finger travelled.
+    on_touch:
+      - lambda: |-
+          id(touch_start_x) = touch.x;
+          id(touch_start_y) = touch.y;
+          id(touch_last_x) = touch.x;
+          id(touch_last_y) = touch.y;
+    # on_release gets no coordinates, so track the finger's last
+    # position here and compare against the start point on release.
+    on_update:
+      - lambda: |-
+          for (auto t : touches) {
+            if (t.state >= 1 && t.state <= 2) {
+              id(touch_last_x) = t.x;
+              id(touch_last_y) = t.y;
+            }
+          }
+    on_release:
+      - if:
+          condition:
+            display.is_displaying_page: page_badge
+          then:
+            - light.turn_on:
+                id: backlight
+                brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+            - display.page.show: page_clock
+            - component.update: knob_lcd
+          else:
+            - lambda: |-
+                // Tap-only navigation. Clock is the primary screen;
+                // its frame column holds the screen selections.
+                // Child screens return via BACK in the frame.
+                auto *pg = id(knob_lcd).get_active_page();
+                int x = id(touch_last_x), y = id(touch_last_y);
+                if (pg == id(page_clock)) {
+                  if (x < 70 && y >= 126 && y < 182) {
+                    id(swipe_target) = 0;        // TEMP
+                  } else if (x < 70 && y >= 182 && y < 238) {
+                    id(swipe_target) = 1;        // LIGHT
+                  } else if (x < 70 && y >= 238) {
+                    id(swipe_target) = 3;        // TOOL
+                  } else {
+                    id(swipe_target) = 9;        // no-op
+                  }
+                } else if (x < 70 && y >= 126 && y < 182) {
+                  id(swipe_target) = 2;          // BACK in frame
+                } else if (pg == id(page_brightness)) {
+                  if (y >= 246 && y <= 276) {    // slider
+                    int v = (x - 84) * 100 / 205;
+                    id(tap_value) = v < 0 ? 0 : (v > 100 ? 100 : v);
+                    id(swipe_target) = 5;
+                  } else if (y > 276) {          // OFF / ON
+                    id(swipe_target) = (x < 188) ? 6 : 7;
+                  } else {
+                    id(swipe_target) = -1;
+                  }
+                } else if (pg == id(page_control)) {
+                  if (y >= 246 && y <= 276) {    // slider
+                    int v = (x - 84) * 100 / 205;
+                    id(tap_value) = v < 10 ? 10 : (v > 100 ? 100 : v);
+                    id(swipe_target) = 8;
+                  } else {
+                    id(swipe_target) = 9;
+                  }
+                } else {
+                  id(swipe_target) = -1;         // temp page: toggle
+                }
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 1;'}
+                then:
+                  - script.stop: show_brightness
+                  - display.page.show: page_brightness
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 0;'}
+                then:
+                  - script.stop: show_brightness
+                  - display.page.show: page_temp
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 2;'}
+                then:
+                  - script.stop: show_brightness
+                  - display.page.show: page_clock
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 3;'}
+                then:
+                  - script.stop: show_brightness
+                  - display.page.show: page_control
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 5;'}
+                then:
+                  - lambda: 'id(brightness_pct) = id(tap_value);'
+                  - homeassistant.action:
+                      action: light.turn_on
+                      data:
+                        entity_id: ${light_entity}
+                        brightness_pct: !lambda 'return id(tap_value);'
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 6;'}
+                then:
+                  - homeassistant.action:
+                      action: light.turn_off
+                      data:
+                        entity_id: ${light_entity}
+                  - lambda: 'id(brightness_pct) = 0;'
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 7;'}
+                then:
+                  - homeassistant.action:
+                      action: light.turn_on
+                      data:
+                        entity_id: ${light_entity}
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 8;'}
+                then:
+                  - lambda: 'id(backlight_pct) = id(tap_value);'
+                  - light.turn_on:
+                      id: backlight
+                      brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == -1;'}
+                then:
+                  - homeassistant.action:
+                      action: light.toggle
+                      data:
+                        entity_id: ${light_entity}
+      - script.execute: idle_timer
+
+sensor:
+  # Current outside temperature from Home Assistant, read from the
+  # temperature attribute of weather.forecast_home.
+  - platform: homeassistant
+    id: ha_temperature
+    entity_id: ${temp_entity}
+    attribute: temperature
+    on_value:
+      then:
+        - component.update: knob_lcd
+
+  # Keep the on-screen brightness in sync with the real light
+  # (HA reports brightness as 0-255).
+  - platform: homeassistant
+    id: ha_light_brightness
+    entity_id: ${light_entity}
+    attribute: brightness
+    on_value:
+      then:
+        - lambda: |-
+            if (!isnan(x)) {
+              id(brightness_pct) = (int) roundf(x * 100.0f / 255.0f);
+            }
+
+  # The knob itself: turn to dim.
+  - platform: rotary_encoder_custom
+    name: "Knob"
+    id: knob_encoder
+    pin_a: GPIO8
+    pin_b: GPIO7
+    publish_initial_value: false
+    # Turn to dim — except on the badge idle page, where the first turn
+    # just wakes back to the temperature page.
+    on_clockwise:
+      - if:
+          condition:
+            display.is_displaying_page: page_badge
+          then:
+            - light.turn_on:
+                id: backlight
+                brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+            - display.page.show: page_clock
+            - component.update: knob_lcd
+          else:
+            - if:
+                condition:
+                  display.is_displaying_page: page_control
+                then:
+                  - lambda: |-
+                      id(backlight_pct) += 5;
+                      if (id(backlight_pct) > 100) id(backlight_pct) = 100;
+                  - light.turn_on:
+                      id: backlight
+                      brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+                  - component.update: knob_lcd
+                else:
+                  - lambda: |-
+                      id(brightness_pct) += ${brightness_step};
+                      if (id(brightness_pct) > 100) id(brightness_pct) = 100;
+                  - homeassistant.action:
+                      action: light.turn_on
+                      data:
+                        entity_id: ${light_entity}
+                        brightness_step_pct: ${brightness_step}
+                  # If already on the bedroom page (swiped there), stay on it;
+                  # otherwise peek at it for 2s, then back to temperature.
+                  - if:
+                      condition:
+                        display.is_displaying_page: page_brightness
+                      then:
+                        - component.update: knob_lcd
+                      else:
+                        - script.execute: show_brightness
+      - script.execute: idle_timer
+    on_anticlockwise:
+      - if:
+          condition:
+            display.is_displaying_page: page_badge
+          then:
+            - light.turn_on:
+                id: backlight
+                brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+            - display.page.show: page_clock
+            - component.update: knob_lcd
+          else:
+            - if:
+                condition:
+                  display.is_displaying_page: page_control
+                then:
+                  - lambda: |-
+                      id(backlight_pct) -= 5;
+                      if (id(backlight_pct) < 10) id(backlight_pct) = 10;
+                  - light.turn_on:
+                      id: backlight
+                      brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+                  - component.update: knob_lcd
+                else:
+                  - lambda: |-
+                      id(brightness_pct) -= ${brightness_step};
+                      if (id(brightness_pct) < 0) id(brightness_pct) = 0;
+                  - homeassistant.action:
+                      action: light.turn_on
+                      data:
+                        entity_id: ${light_entity}
+                        brightness_step_pct: -${brightness_step}
+                  - if:
+                      condition:
+                        display.is_displaying_page: page_brightness
+                      then:
+                        - component.update: knob_lcd
+                      else:
+                        - script.execute: show_brightness
+      - script.execute: idle_timer
+
+  # Storage/memory, exposed to Home Assistant under this device.
+  - platform: template
+    name: "Flash total"
+    icon: mdi:harddisk
+    device_class: data_size
+    state_class: measurement
+    unit_of_measurement: "MB"
+    accuracy_decimals: 1
+    update_interval: 60s
+    lambda: |-
+      auto it = esp_partition_find(ESP_PARTITION_TYPE_ANY,
+                                   ESP_PARTITION_SUBTYPE_ANY, nullptr);
+      uint32_t end = 0;
+      while (it != nullptr) {
+        const esp_partition_t *p = esp_partition_get(it);
+        if (p->address + p->size > end) end = p->address + p->size;
+        it = esp_partition_next(it);
+      }
+      return end / 1048576.0f;
+  - platform: template
+    name: "App partition"
+    icon: mdi:harddisk
+    device_class: data_size
+    state_class: measurement
+    unit_of_measurement: "MB"
+    accuracy_decimals: 2
+    update_interval: 60s
+    lambda: |-
+      const esp_partition_t *p = esp_ota_get_running_partition();
+      return p != nullptr ? p->size / 1048576.0f : NAN;
+  - platform: template
+    name: "Free heap"
+    icon: mdi:memory
+    device_class: data_size
+    state_class: measurement
+    unit_of_measurement: "kB"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      return heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024.0f;
+  - platform: template
+    name: "Free PSRAM"
+    icon: mdi:memory
+    device_class: data_size
+    state_class: measurement
+    unit_of_measurement: "kB"
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      return heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024.0f;
+
+script:
+  # Flip to the brightness page, then back to temperature after 2s idle.
+  - id: show_brightness
+    mode: restart
+    then:
+      - display.page.show: page_brightness
+      - component.update: knob_lcd
+      - delay: 2s
+      - display.page.show: page_clock
+      - component.update: knob_lcd
+
+  # After ${idle_timeout} with no tap/turn, show badge. Restarted on every
+  # tap and turn, and once at boot.
+  - id: idle_timer
+    mode: restart
+    then:
+      - delay: ${idle_timeout}
+      - display.page.show: page_badge
+      - component.update: knob_lcd
+      # Dim the backlight while idling: the main heat source.
+      - light.turn_on:
+          id: backlight
+          brightness: 40%
