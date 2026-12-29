@@ -60,6 +60,10 @@ redraws only on change, idle backlight dim.
 
 ## Credits
 
+Designed and built in collaboration with **Muse** (Meta's personal AI
+agent) — layout, LCARS styling, firmware iterations, and the rotating
+command badge animation were developed together in conversation.
+
 Board pinout cross-checked against community ESPHome configs for the
 Waveshare knob / JC3636K518C. LCARS is the Star Trek interface design
 by Michael Okuda; this is a fan project, not affiliated with CBS/
