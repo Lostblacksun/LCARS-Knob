@@ -200,7 +200,7 @@ animation:
 
 # Advance the avatar animation, but only while the badge page is showing.
 interval:
-  - interval: 300ms
+  - interval: 140ms
     then:
       - if:
           condition:
