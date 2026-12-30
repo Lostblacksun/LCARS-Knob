@@ -327,31 +327,40 @@ display:
           };
           auto frame = [&](const char *title, bool nav) {
             if (id(theme_lotr)) {
-              // LOTR frame: dark stone, bronze trim, ring at the elbow,
-              // pointed-arch arm. Same geometry/tap zones as LCARS.
-              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
-              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
-              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
-              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
-              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
-              it.filled_circle(109, 106, 27, id(lotr_frame));
-              it.filled_circle(109, 106, 21, Color::BLACK);
-              it.filled_circle(109, 106, 5, id(lotr_accent));
+              // LOTR scroll menus: parchment panels with rolled edges,
+              // dark ink text. Tap zones unchanged.
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color parchment_dark = Color(0xC9, 0xAE, 0x7C);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              // vertical scroll column with rollers top and bottom
+              it.filled_rectangle(8, 96, 66, 216, parchment_dark);
+              it.filled_rectangle(12, 100, 58, 208, parchment);
+              it.filled_circle(14, 96, 8, id(lotr_med));
+              it.filled_circle(68, 96, 8, id(lotr_med));
+              it.filled_rectangle(14, 88, 54, 16, id(lotr_med));
+              it.filled_circle(14, 312, 8, id(lotr_med));
+              it.filled_circle(68, 312, 8, id(lotr_med));
+              it.filled_rectangle(14, 304, 54, 16, id(lotr_med));
+              // title banner scroll across the top
+              it.filled_rectangle(84, 18, 216, 46, parchment_dark);
+              it.filled_rectangle(88, 22, 208, 38, parchment);
+              it.filled_circle(84, 24, 8, id(lotr_med));
+              it.filled_circle(84, 58, 8, id(lotr_med));
+              it.filled_rectangle(76, 24, 16, 34, id(lotr_med));
+              it.filled_circle(300, 24, 8, id(lotr_med));
+              it.filled_circle(300, 58, 8, id(lotr_med));
+              it.filled_rectangle(292, 24, 16, 34, id(lotr_med));
+              it.print(192, 41, id(font_lotr), ink, TextAlign::CENTER, title);
+              // menu entries as ink lines on the scroll, ruled separators
               int seg_y[3] = {116, 172, 228};
-              for (int i = 0; i < 3; i++) {
-                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
-                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
-              }
-              it.print(282, 26, id(font_lotr), id(lotr_bright),
-                       TextAlign::CENTER_RIGHT, title);
-              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
-              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              for (int i = 0; i < 2; i++)
+                it.filled_rectangle(20, seg_y[i] + 50, 42, 2, parchment_dark);
               if (nav) {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
-                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
-                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), ink, TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), ink, TextAlign::CENTER, "TOOL");
               } else {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "BACK");
               }
               return;
             }
@@ -405,6 +414,18 @@ display:
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
+            if (id(theme_lotr)) {
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              it.filled_rectangle(x0, y, 148, 32, parchment);
+              it.filled_circle(x0, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0, y + 24, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 24, 7, id(lotr_med));
+              it.print(x0 + 74, y + 16, id(font_lotr), ink,
+                       TextAlign::CENTER, label);
+              return;
+            }
             it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
@@ -468,31 +489,40 @@ display:
           };
           auto frame = [&](const char *title, bool nav) {
             if (id(theme_lotr)) {
-              // LOTR frame: dark stone, bronze trim, ring at the elbow,
-              // pointed-arch arm. Same geometry/tap zones as LCARS.
-              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
-              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
-              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
-              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
-              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
-              it.filled_circle(109, 106, 27, id(lotr_frame));
-              it.filled_circle(109, 106, 21, Color::BLACK);
-              it.filled_circle(109, 106, 5, id(lotr_accent));
+              // LOTR scroll menus: parchment panels with rolled edges,
+              // dark ink text. Tap zones unchanged.
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color parchment_dark = Color(0xC9, 0xAE, 0x7C);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              // vertical scroll column with rollers top and bottom
+              it.filled_rectangle(8, 96, 66, 216, parchment_dark);
+              it.filled_rectangle(12, 100, 58, 208, parchment);
+              it.filled_circle(14, 96, 8, id(lotr_med));
+              it.filled_circle(68, 96, 8, id(lotr_med));
+              it.filled_rectangle(14, 88, 54, 16, id(lotr_med));
+              it.filled_circle(14, 312, 8, id(lotr_med));
+              it.filled_circle(68, 312, 8, id(lotr_med));
+              it.filled_rectangle(14, 304, 54, 16, id(lotr_med));
+              // title banner scroll across the top
+              it.filled_rectangle(84, 18, 216, 46, parchment_dark);
+              it.filled_rectangle(88, 22, 208, 38, parchment);
+              it.filled_circle(84, 24, 8, id(lotr_med));
+              it.filled_circle(84, 58, 8, id(lotr_med));
+              it.filled_rectangle(76, 24, 16, 34, id(lotr_med));
+              it.filled_circle(300, 24, 8, id(lotr_med));
+              it.filled_circle(300, 58, 8, id(lotr_med));
+              it.filled_rectangle(292, 24, 16, 34, id(lotr_med));
+              it.print(192, 41, id(font_lotr), ink, TextAlign::CENTER, title);
+              // menu entries as ink lines on the scroll, ruled separators
               int seg_y[3] = {116, 172, 228};
-              for (int i = 0; i < 3; i++) {
-                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
-                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
-              }
-              it.print(282, 26, id(font_lotr), id(lotr_bright),
-                       TextAlign::CENTER_RIGHT, title);
-              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
-              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              for (int i = 0; i < 2; i++)
+                it.filled_rectangle(20, seg_y[i] + 50, 42, 2, parchment_dark);
               if (nav) {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
-                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
-                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), ink, TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), ink, TextAlign::CENTER, "TOOL");
               } else {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "BACK");
               }
               return;
             }
@@ -546,6 +576,18 @@ display:
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
+            if (id(theme_lotr)) {
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              it.filled_rectangle(x0, y, 148, 32, parchment);
+              it.filled_circle(x0, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0, y + 24, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 24, 7, id(lotr_med));
+              it.print(x0 + 74, y + 16, id(font_lotr), ink,
+                       TextAlign::CENTER, label);
+              return;
+            }
             it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
@@ -607,31 +649,40 @@ display:
           };
           auto frame = [&](const char *title, bool nav) {
             if (id(theme_lotr)) {
-              // LOTR frame: dark stone, bronze trim, ring at the elbow,
-              // pointed-arch arm. Same geometry/tap zones as LCARS.
-              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
-              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
-              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
-              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
-              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
-              it.filled_circle(109, 106, 27, id(lotr_frame));
-              it.filled_circle(109, 106, 21, Color::BLACK);
-              it.filled_circle(109, 106, 5, id(lotr_accent));
+              // LOTR scroll menus: parchment panels with rolled edges,
+              // dark ink text. Tap zones unchanged.
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color parchment_dark = Color(0xC9, 0xAE, 0x7C);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              // vertical scroll column with rollers top and bottom
+              it.filled_rectangle(8, 96, 66, 216, parchment_dark);
+              it.filled_rectangle(12, 100, 58, 208, parchment);
+              it.filled_circle(14, 96, 8, id(lotr_med));
+              it.filled_circle(68, 96, 8, id(lotr_med));
+              it.filled_rectangle(14, 88, 54, 16, id(lotr_med));
+              it.filled_circle(14, 312, 8, id(lotr_med));
+              it.filled_circle(68, 312, 8, id(lotr_med));
+              it.filled_rectangle(14, 304, 54, 16, id(lotr_med));
+              // title banner scroll across the top
+              it.filled_rectangle(84, 18, 216, 46, parchment_dark);
+              it.filled_rectangle(88, 22, 208, 38, parchment);
+              it.filled_circle(84, 24, 8, id(lotr_med));
+              it.filled_circle(84, 58, 8, id(lotr_med));
+              it.filled_rectangle(76, 24, 16, 34, id(lotr_med));
+              it.filled_circle(300, 24, 8, id(lotr_med));
+              it.filled_circle(300, 58, 8, id(lotr_med));
+              it.filled_rectangle(292, 24, 16, 34, id(lotr_med));
+              it.print(192, 41, id(font_lotr), ink, TextAlign::CENTER, title);
+              // menu entries as ink lines on the scroll, ruled separators
               int seg_y[3] = {116, 172, 228};
-              for (int i = 0; i < 3; i++) {
-                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
-                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
-              }
-              it.print(282, 26, id(font_lotr), id(lotr_bright),
-                       TextAlign::CENTER_RIGHT, title);
-              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
-              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              for (int i = 0; i < 2; i++)
+                it.filled_rectangle(20, seg_y[i] + 50, 42, 2, parchment_dark);
               if (nav) {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
-                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
-                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), ink, TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), ink, TextAlign::CENTER, "TOOL");
               } else {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "BACK");
               }
               return;
             }
@@ -685,6 +736,18 @@ display:
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
+            if (id(theme_lotr)) {
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              it.filled_rectangle(x0, y, 148, 32, parchment);
+              it.filled_circle(x0, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0, y + 24, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 24, 7, id(lotr_med));
+              it.print(x0 + 74, y + 16, id(font_lotr), ink,
+                       TextAlign::CENTER, label);
+              return;
+            }
             it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
@@ -743,31 +806,40 @@ display:
           };
           auto frame = [&](const char *title, bool nav) {
             if (id(theme_lotr)) {
-              // LOTR frame: dark stone, bronze trim, ring at the elbow,
-              // pointed-arch arm. Same geometry/tap zones as LCARS.
-              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
-              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
-              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
-              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
-              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
-              it.filled_circle(109, 106, 27, id(lotr_frame));
-              it.filled_circle(109, 106, 21, Color::BLACK);
-              it.filled_circle(109, 106, 5, id(lotr_accent));
+              // LOTR scroll menus: parchment panels with rolled edges,
+              // dark ink text. Tap zones unchanged.
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color parchment_dark = Color(0xC9, 0xAE, 0x7C);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              // vertical scroll column with rollers top and bottom
+              it.filled_rectangle(8, 96, 66, 216, parchment_dark);
+              it.filled_rectangle(12, 100, 58, 208, parchment);
+              it.filled_circle(14, 96, 8, id(lotr_med));
+              it.filled_circle(68, 96, 8, id(lotr_med));
+              it.filled_rectangle(14, 88, 54, 16, id(lotr_med));
+              it.filled_circle(14, 312, 8, id(lotr_med));
+              it.filled_circle(68, 312, 8, id(lotr_med));
+              it.filled_rectangle(14, 304, 54, 16, id(lotr_med));
+              // title banner scroll across the top
+              it.filled_rectangle(84, 18, 216, 46, parchment_dark);
+              it.filled_rectangle(88, 22, 208, 38, parchment);
+              it.filled_circle(84, 24, 8, id(lotr_med));
+              it.filled_circle(84, 58, 8, id(lotr_med));
+              it.filled_rectangle(76, 24, 16, 34, id(lotr_med));
+              it.filled_circle(300, 24, 8, id(lotr_med));
+              it.filled_circle(300, 58, 8, id(lotr_med));
+              it.filled_rectangle(292, 24, 16, 34, id(lotr_med));
+              it.print(192, 41, id(font_lotr), ink, TextAlign::CENTER, title);
+              // menu entries as ink lines on the scroll, ruled separators
               int seg_y[3] = {116, 172, 228};
-              for (int i = 0; i < 3; i++) {
-                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
-                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
-              }
-              it.print(282, 26, id(font_lotr), id(lotr_bright),
-                       TextAlign::CENTER_RIGHT, title);
-              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
-              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              for (int i = 0; i < 2; i++)
+                it.filled_rectangle(20, seg_y[i] + 50, 42, 2, parchment_dark);
               if (nav) {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
-                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
-                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), ink, TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), ink, TextAlign::CENTER, "TOOL");
               } else {
-                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+                it.print(41, 141, id(font_lotr), ink, TextAlign::CENTER, "BACK");
               }
               return;
             }
@@ -821,6 +893,18 @@ display:
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
+            if (id(theme_lotr)) {
+              Color parchment = Color(0xE8, 0xD5, 0xA8);
+              Color ink = Color(0x3A, 0x2A, 0x16);
+              it.filled_rectangle(x0, y, 148, 32, parchment);
+              it.filled_circle(x0, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0, y + 24, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 8, 7, id(lotr_med));
+              it.filled_circle(x0 + 148, y + 24, 7, id(lotr_med));
+              it.print(x0 + 74, y + 16, id(font_lotr), ink,
+                       TextAlign::CENTER, label);
+              return;
+            }
             it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
@@ -969,7 +1053,7 @@ touchscreen:
                     id(swipe_target) = 9;
                   }
                 } else {
-                  id(swipe_target) = -1;         // temp page: toggle
+                  id(swipe_target) = 9;          // temp page: no toggle
                 }
             - if:
                 condition: {lambda: 'return id(swipe_target) == 1;'}
