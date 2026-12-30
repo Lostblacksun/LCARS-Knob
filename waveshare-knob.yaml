@@ -103,6 +103,11 @@ globals:
     initial_value: "50"
   # Knob screen backlight, 10-100. Set on the control page
   # (swipe right), persisted across reboots.
+  # Theme: false = LCARS, true = Lord of the Rings. Persisted.
+  - id: theme_lotr
+    type: bool
+    restore_value: true
+    initial_value: "false"
   - id: tap_value
     type: int
     initial_value: "0"
@@ -187,7 +192,11 @@ animation:
   - file: command-badge.gif
     id: badge_avatar
     type: RGB565
-    resize: 240x240
+    resize: 200x200
+  - file: eye.gif
+    id: eye_avatar
+    type: RGB565
+    resize: 200x200
 
 # Advance the avatar animation, but only while the badge page is showing.
 interval:
@@ -242,6 +251,19 @@ color:
   # Highlight color: Picard blue, not orange (author's call).
   - id: lcars_accent
     hex: 41C4F7
+  # Lord of the Rings palette: bronze, ember, stone.
+  - id: lotr_frame
+    hex: 8A6D2F
+  - id: lotr_bright
+    hex: FFB347
+  - id: lotr_med
+    hex: 4A3421
+  - id: lotr_primary
+    hex: 6B6257
+  - id: lotr_dark
+    hex: 2B2118
+  - id: lotr_accent
+    hex: FF7A1A
 
 display:
   - platform: mipi_spi
@@ -269,6 +291,12 @@ display:
       - id: page_clock
         lambda: |-
           it.fill(Color::BLACK);
+          auto c_blue = [&]() { return id(theme_lotr) ? id(lotr_frame) : id(lcars_blue); };
+          auto c_bright = [&]() { return id(theme_lotr) ? id(lotr_bright) : id(lcars_bright_blue); };
+          auto c_med = [&]() { return id(theme_lotr) ? id(lotr_med) : id(lcars_med_dark_blue); };
+          auto c_prim = [&]() { return id(theme_lotr) ? id(lotr_primary) : id(lcars_primary_gray); };
+          auto c_dark = [&]() { return id(theme_lotr) ? id(lotr_dark) : id(lcars_dark_gray); };
+          auto c_accent = [&]() { return id(theme_lotr) ? id(lotr_accent) : id(lcars_accent); };
           // LCARS frame: elbow column + title arm, segmented blocks,
           // label rows with D-caps, pill buttons. Artifacts carry the
           // titles and controls; nothing is just background.
@@ -287,10 +315,10 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
-            it.filled_circle(303, 26, 42, id(lcars_blue));
-            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, c_blue());
+            it.filled_rectangle(11, -16, 292, 84, c_blue());
+            it.filled_circle(303, 26, 42, c_blue());
+            it.filled_rectangle(71, 68, 38, 38, c_blue());
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
@@ -302,23 +330,23 @@ display:
                                  106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 116, 60, 50, c_med());
+            it.filled_rectangle(11, 172, 60, 50, c_dark());
+            it.filled_rectangle(11, 228, 60, 50, c_accent());
             it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(223, -16, 80, 84, c_med());
+            it.filled_circle(303, 26, 42, c_med());
             it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
             it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, c_prim());
+            it.filled_rectangle(201, 78, 52, 8, c_med());
+            it.filled_rectangle(259, 78, 38, 8, c_dark());
             if (!nav) {
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
@@ -327,14 +355,14 @@ display:
               // Screen selections in the frame column (tap targets).
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), c_bright(),
                        TextAlign::CENTER, "LIGHT");
               it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
-            it.filled_rectangle(x0, y, 132, 32, id(lcars_primary_gray));
+            it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
             // D-cap end piece.
@@ -346,14 +374,14 @@ display:
                                  y + 16 + (int) (16 * sinf(t0)),
                                  x0 + 140 + (int) (16 * cosf(t1)),
                                  y + 16 + (int) (16 * sinf(t1)),
-                                 id(lcars_med_dark_blue));
+                                 c_med());
             }
           };
           auto slider = [&](int pct) {
             for (int i = 0; i < 10; i++) {
-              Color c = id(lcars_dark_gray);
+              Color c = c_dark();
               if (i * 10 < pct) {
-                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+                c = (i >= 8) ? c_accent() : c_blue();
               }
               pill(84 + i * 21, 254, 16, 14, c, nullptr);
             }
@@ -361,20 +389,26 @@ display:
           frame("CLOCK", true);
           auto now = id(ha_time).now();
           if (!now.is_valid()) {
-            it.print(192, 128, id(font_lcars), id(lcars_bright_blue),
+            it.print(192, 128, id(font_lcars), c_bright(),
                      TextAlign::CENTER, "SYNCING");
-            it.print(192, 190, id(font_clock), id(lcars_primary_gray),
+            it.print(192, 190, id(font_clock), c_prim(),
                      TextAlign::CENTER, "--:--");
           } else {
-            it.print(192, 126, id(font_label), id(lcars_primary_gray),
+            it.print(192, 126, id(font_label), c_prim(),
                      TextAlign::CENTER, now.strftime("%a %d %b").c_str());
-            it.print(192, 194, id(font_clock), id(lcars_accent),
+            it.print(192, 194, id(font_clock), c_accent(),
                      TextAlign::CENTER, now.strftime("%H:%M").c_str());
           }
           
       - id: page_temp
         lambda: |-
           it.fill(Color::BLACK);
+          auto c_blue = [&]() { return id(theme_lotr) ? id(lotr_frame) : id(lcars_blue); };
+          auto c_bright = [&]() { return id(theme_lotr) ? id(lotr_bright) : id(lcars_bright_blue); };
+          auto c_med = [&]() { return id(theme_lotr) ? id(lotr_med) : id(lcars_med_dark_blue); };
+          auto c_prim = [&]() { return id(theme_lotr) ? id(lotr_primary) : id(lcars_primary_gray); };
+          auto c_dark = [&]() { return id(theme_lotr) ? id(lotr_dark) : id(lcars_dark_gray); };
+          auto c_accent = [&]() { return id(theme_lotr) ? id(lotr_accent) : id(lcars_accent); };
           // LCARS frame: elbow column + title arm, segmented blocks,
           // label rows with D-caps, pill buttons. Artifacts carry the
           // titles and controls; nothing is just background.
@@ -393,10 +427,10 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
-            it.filled_circle(303, 26, 42, id(lcars_blue));
-            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, c_blue());
+            it.filled_rectangle(11, -16, 292, 84, c_blue());
+            it.filled_circle(303, 26, 42, c_blue());
+            it.filled_rectangle(71, 68, 38, 38, c_blue());
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
@@ -408,23 +442,23 @@ display:
                                  106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 116, 60, 50, c_med());
+            it.filled_rectangle(11, 172, 60, 50, c_dark());
+            it.filled_rectangle(11, 228, 60, 50, c_accent());
             it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(223, -16, 80, 84, c_med());
+            it.filled_circle(303, 26, 42, c_med());
             it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
             it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, c_prim());
+            it.filled_rectangle(201, 78, 52, 8, c_med());
+            it.filled_rectangle(259, 78, 38, 8, c_dark());
             if (!nav) {
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
@@ -433,14 +467,14 @@ display:
               // Screen selections in the frame column (tap targets).
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), c_bright(),
                        TextAlign::CENTER, "LIGHT");
               it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
-            it.filled_rectangle(x0, y, 132, 32, id(lcars_primary_gray));
+            it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
             // D-cap end piece.
@@ -452,26 +486,26 @@ display:
                                  y + 16 + (int) (16 * sinf(t0)),
                                  x0 + 140 + (int) (16 * cosf(t1)),
                                  y + 16 + (int) (16 * sinf(t1)),
-                                 id(lcars_med_dark_blue));
+                                 c_med());
             }
           };
           auto slider = [&](int pct) {
             for (int i = 0; i < 10; i++) {
-              Color c = id(lcars_dark_gray);
+              Color c = c_dark();
               if (i * 10 < pct) {
-                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+                c = (i >= 8) ? c_accent() : c_blue();
               }
               pill(84 + i * 21, 254, 16, 14, c, nullptr);
             }
           };
           frame("OUTSIDE", false);
           if (isnan(id(ha_temperature).state)) {
-            it.print(192, 150, id(font_label), id(lcars_primary_gray),
+            it.print(192, 150, id(font_label), c_prim(),
                      TextAlign::CENTER, "Waiting for");
-            it.print(192, 190, id(font_label), id(lcars_primary_gray),
+            it.print(192, 190, id(font_label), c_prim(),
                      TextAlign::CENTER, "temperature...");
           } else {
-            it.printf(297, 166, id(font_temp), id(lcars_accent),
+            it.printf(297, 166, id(font_temp), c_accent(),
                       TextAlign::CENTER_RIGHT, "%.1f${temp_unit}",
                       id(ha_temperature).state);
           }
@@ -479,6 +513,12 @@ display:
       - id: page_brightness
         lambda: |-
           it.fill(Color::BLACK);
+          auto c_blue = [&]() { return id(theme_lotr) ? id(lotr_frame) : id(lcars_blue); };
+          auto c_bright = [&]() { return id(theme_lotr) ? id(lotr_bright) : id(lcars_bright_blue); };
+          auto c_med = [&]() { return id(theme_lotr) ? id(lotr_med) : id(lcars_med_dark_blue); };
+          auto c_prim = [&]() { return id(theme_lotr) ? id(lotr_primary) : id(lcars_primary_gray); };
+          auto c_dark = [&]() { return id(theme_lotr) ? id(lotr_dark) : id(lcars_dark_gray); };
+          auto c_accent = [&]() { return id(theme_lotr) ? id(lotr_accent) : id(lcars_accent); };
           // LCARS frame: elbow column + title arm, segmented blocks,
           // label rows with D-caps, pill buttons. Artifacts carry the
           // titles and controls; nothing is just background.
@@ -497,10 +537,10 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
-            it.filled_circle(303, 26, 42, id(lcars_blue));
-            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, c_blue());
+            it.filled_rectangle(11, -16, 292, 84, c_blue());
+            it.filled_circle(303, 26, 42, c_blue());
+            it.filled_rectangle(71, 68, 38, 38, c_blue());
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
@@ -512,23 +552,23 @@ display:
                                  106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 116, 60, 50, c_med());
+            it.filled_rectangle(11, 172, 60, 50, c_dark());
+            it.filled_rectangle(11, 228, 60, 50, c_accent());
             it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(223, -16, 80, 84, c_med());
+            it.filled_circle(303, 26, 42, c_med());
             it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
             it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, c_prim());
+            it.filled_rectangle(201, 78, 52, 8, c_med());
+            it.filled_rectangle(259, 78, 38, 8, c_dark());
             if (!nav) {
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
@@ -537,14 +577,14 @@ display:
               // Screen selections in the frame column (tap targets).
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), c_bright(),
                        TextAlign::CENTER, "LIGHT");
               it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
-            it.filled_rectangle(x0, y, 132, 32, id(lcars_primary_gray));
+            it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
             // D-cap end piece.
@@ -556,30 +596,36 @@ display:
                                  y + 16 + (int) (16 * sinf(t0)),
                                  x0 + 140 + (int) (16 * cosf(t1)),
                                  y + 16 + (int) (16 * sinf(t1)),
-                                 id(lcars_med_dark_blue));
+                                 c_med());
             }
           };
           auto slider = [&](int pct) {
             for (int i = 0; i < 10; i++) {
-              Color c = id(lcars_dark_gray);
+              Color c = c_dark();
               if (i * 10 < pct) {
-                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+                c = (i >= 8) ? c_accent() : c_blue();
               }
               pill(84 + i * 21, 254, 16, 14, c, nullptr);
             }
           };
           frame("BEDROOM", false);
-          it.printf(192, 162, id(font_temp), id(lcars_accent),
+          it.printf(192, 162, id(font_temp), c_accent(),
                     TextAlign::CENTER, "%d%%", id(brightness_pct));
           label_row(216, "BRIGHTNESS");
           slider(id(brightness_pct));
-          pill(84, 284, 100, 36, id(lcars_dark_gray), "OFF");
-          it.print(134, 302, id(font_lcars), id(lcars_bright_blue),
+          pill(84, 284, 100, 36, c_dark(), "OFF");
+          it.print(134, 302, id(font_lcars), c_bright(),
                    TextAlign::CENTER, "OFF");
-          pill(192, 284, 100, 36, id(lcars_blue), "ON");
+          pill(192, 284, 100, 36, c_blue(), "ON");
       - id: page_control
         lambda: |-
           it.fill(Color::BLACK);
+          auto c_blue = [&]() { return id(theme_lotr) ? id(lotr_frame) : id(lcars_blue); };
+          auto c_bright = [&]() { return id(theme_lotr) ? id(lotr_bright) : id(lcars_bright_blue); };
+          auto c_med = [&]() { return id(theme_lotr) ? id(lotr_med) : id(lcars_med_dark_blue); };
+          auto c_prim = [&]() { return id(theme_lotr) ? id(lotr_primary) : id(lcars_primary_gray); };
+          auto c_dark = [&]() { return id(theme_lotr) ? id(lotr_dark) : id(lcars_dark_gray); };
+          auto c_accent = [&]() { return id(theme_lotr) ? id(lotr_accent) : id(lcars_accent); };
           // LCARS frame: elbow column + title arm, segmented blocks,
           // label rows with D-caps, pill buttons. Artifacts carry the
           // titles and controls; nothing is just background.
@@ -598,10 +644,10 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
-            it.filled_circle(303, 26, 42, id(lcars_blue));
-            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, c_blue());
+            it.filled_rectangle(11, -16, 292, 84, c_blue());
+            it.filled_circle(303, 26, 42, c_blue());
+            it.filled_rectangle(71, 68, 38, 38, c_blue());
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
@@ -613,23 +659,23 @@ display:
                                  106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 116, 60, 50, c_med());
+            it.filled_rectangle(11, 172, 60, 50, c_dark());
+            it.filled_rectangle(11, 228, 60, 50, c_accent());
             it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
             it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(223, -16, 80, 84, c_med());
+            it.filled_circle(303, 26, 42, c_med());
             it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
             it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, c_prim());
+            it.filled_rectangle(201, 78, 52, 8, c_med());
+            it.filled_rectangle(259, 78, 38, 8, c_dark());
             if (!nav) {
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
@@ -638,14 +684,14 @@ display:
               // Screen selections in the frame column (tap targets).
               it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), c_bright(),
                        TextAlign::CENTER, "LIGHT");
               it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
           auto label_row = [&](int y, const char *label, int x0 = 84) {
-            it.filled_rectangle(x0, y, 132, 32, id(lcars_primary_gray));
+            it.filled_rectangle(x0, y, 132, 32, c_prim());
             it.print(x0 + 124, y + 16, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, label);
             // D-cap end piece.
@@ -657,29 +703,37 @@ display:
                                  y + 16 + (int) (16 * sinf(t0)),
                                  x0 + 140 + (int) (16 * cosf(t1)),
                                  y + 16 + (int) (16 * sinf(t1)),
-                                 id(lcars_med_dark_blue));
+                                 c_med());
             }
           };
           auto slider = [&](int pct) {
             for (int i = 0; i < 10; i++) {
-              Color c = id(lcars_dark_gray);
+              Color c = c_dark();
               if (i * 10 < pct) {
-                c = (i >= 8) ? id(lcars_accent) : id(lcars_blue);
+                c = (i >= 8) ? c_accent() : c_blue();
               }
               pill(84 + i * 21, 254, 16, 14, c, nullptr);
             }
           };
           frame("SCREEN", false);
-          it.printf(192, 162, id(font_temp), id(lcars_accent),
+          it.printf(192, 162, id(font_temp), c_accent(),
                     TextAlign::CENTER, "%d%%", id(backlight_pct));
           label_row(216, "BACKLIGHT");
           slider(id(backlight_pct));
+          pill(84, 284, 208, 36, c_blue(),
+               id(theme_lotr) ? "THEME LOTR" : "THEME LCARS");
       # Idle page: badge in a circular LCARS porthole. Appears after
       # ${idle_timeout} with no tap/turn; any tap or turn wakes back to
       # the temperature page (and does not toggle/dim on that first input).
       - id: page_badge
         lambda: |-
           it.fill(Color::BLACK);
+          auto c_blue = [&]() { return id(theme_lotr) ? id(lotr_frame) : id(lcars_blue); };
+          auto c_bright = [&]() { return id(theme_lotr) ? id(lotr_bright) : id(lcars_bright_blue); };
+          auto c_med = [&]() { return id(theme_lotr) ? id(lotr_med) : id(lcars_med_dark_blue); };
+          auto c_prim = [&]() { return id(theme_lotr) ? id(lotr_primary) : id(lcars_primary_gray); };
+          auto c_dark = [&]() { return id(theme_lotr) ? id(lotr_dark) : id(lcars_dark_gray); };
+          auto c_accent = [&]() { return id(theme_lotr) ? id(lotr_accent) : id(lcars_accent); };
           auto pill = [&](int x, int y, int w, int h, Color c,
                           const char *label) {
             if (w >= h) {  // horizontal pill
@@ -700,7 +754,7 @@ display:
           };
           // Avatar image is 240x240; centered on the 360x360 screen.
           it.image(60, 60, id(badge_avatar));
-          pill(105, 312, 150, 26, id(lcars_primary_gray), "STANDBY");
+          pill(105, 312, 150, 26, c_prim(), "STANDBY");
 
 touchscreen:
   - platform: cst816
@@ -779,6 +833,8 @@ touchscreen:
                     int v = (x - 84) * 100 / 205;
                     id(tap_value) = v < 10 ? 10 : (v > 100 ? 100 : v);
                     id(swipe_target) = 8;
+                  } else if (y > 276) {          // theme button
+                    id(swipe_target) = 10;
                   } else {
                     id(swipe_target) = 9;
                   }
@@ -843,6 +899,11 @@ touchscreen:
                   - light.turn_on:
                       id: backlight
                       brightness: !lambda 'return id(backlight_pct) / 100.0f;'
+                  - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 10;'}
+                then:
+                  - lambda: 'id(theme_lotr) = !id(theme_lotr);'
                   - component.update: knob_lcd
             - if:
                 condition: {lambda: 'return id(swipe_target) == -1;'}
