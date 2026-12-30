@@ -178,6 +178,11 @@ font:
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
   # Antonio is the LCARS typeface match (the condensed sans the LCARS
   # guides specify); used big for the clock numerals.
+  # Cinzel: engraved Roman capitals for the LOTR theme.
+  - file: "gfonts://Cinzel"
+    id: font_lotr
+    size: 19
+    glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
   - file: "gfonts://Antonio"
     id: font_clock
     size: 100
@@ -317,6 +322,35 @@ display:
             }
           };
           auto frame = [&](const char *title, bool nav) {
+            if (id(theme_lotr)) {
+              // LOTR frame: dark stone, bronze trim, ring at the elbow,
+              // pointed-arch arm. Same geometry/tap zones as LCARS.
+              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
+              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
+              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
+              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
+              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
+              it.filled_circle(109, 106, 27, id(lotr_frame));
+              it.filled_circle(109, 106, 21, Color::BLACK);
+              it.filled_circle(109, 106, 5, id(lotr_accent));
+              int seg_y[3] = {116, 172, 228};
+              for (int i = 0; i < 3; i++) {
+                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
+                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
+              }
+              it.print(282, 26, id(font_lotr), id(lotr_bright),
+                       TextAlign::CENTER_RIGHT, title);
+              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
+              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              if (nav) {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+              } else {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+              }
+              return;
+            }
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
@@ -429,6 +463,35 @@ display:
             }
           };
           auto frame = [&](const char *title, bool nav) {
+            if (id(theme_lotr)) {
+              // LOTR frame: dark stone, bronze trim, ring at the elbow,
+              // pointed-arch arm. Same geometry/tap zones as LCARS.
+              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
+              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
+              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
+              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
+              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
+              it.filled_circle(109, 106, 27, id(lotr_frame));
+              it.filled_circle(109, 106, 21, Color::BLACK);
+              it.filled_circle(109, 106, 5, id(lotr_accent));
+              int seg_y[3] = {116, 172, 228};
+              for (int i = 0; i < 3; i++) {
+                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
+                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
+              }
+              it.print(282, 26, id(font_lotr), id(lotr_bright),
+                       TextAlign::CENTER_RIGHT, title);
+              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
+              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              if (nav) {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+              } else {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+              }
+              return;
+            }
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
@@ -539,6 +602,35 @@ display:
             }
           };
           auto frame = [&](const char *title, bool nav) {
+            if (id(theme_lotr)) {
+              // LOTR frame: dark stone, bronze trim, ring at the elbow,
+              // pointed-arch arm. Same geometry/tap zones as LCARS.
+              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
+              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
+              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
+              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
+              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
+              it.filled_circle(109, 106, 27, id(lotr_frame));
+              it.filled_circle(109, 106, 21, Color::BLACK);
+              it.filled_circle(109, 106, 5, id(lotr_accent));
+              int seg_y[3] = {116, 172, 228};
+              for (int i = 0; i < 3; i++) {
+                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
+                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
+              }
+              it.print(282, 26, id(font_lotr), id(lotr_bright),
+                       TextAlign::CENTER_RIGHT, title);
+              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
+              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              if (nav) {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+              } else {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+              }
+              return;
+            }
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
@@ -646,6 +738,35 @@ display:
             }
           };
           auto frame = [&](const char *title, bool nav) {
+            if (id(theme_lotr)) {
+              // LOTR frame: dark stone, bronze trim, ring at the elbow,
+              // pointed-arch arm. Same geometry/tap zones as LCARS.
+              it.filled_rectangle(11, 0, 60, 360, id(lotr_dark));
+              it.filled_rectangle(11, -16, 281, 84, id(lotr_dark));
+              it.filled_triangle(292, -16, 292, 68, 338, 26, id(lotr_dark));
+              it.filled_rectangle(68, 68, 3, 292, id(lotr_frame));
+              it.filled_rectangle(71, 65, 221, 3, id(lotr_frame));
+              it.filled_circle(109, 106, 27, id(lotr_frame));
+              it.filled_circle(109, 106, 21, Color::BLACK);
+              it.filled_circle(109, 106, 5, id(lotr_accent));
+              int seg_y[3] = {116, 172, 228};
+              for (int i = 0; i < 3; i++) {
+                it.filled_rectangle(14, seg_y[i], 54, 50, id(lotr_med));
+                it.rectangle(14, seg_y[i], 54, 50, id(lotr_frame));
+              }
+              it.print(282, 26, id(font_lotr), id(lotr_bright),
+                       TextAlign::CENTER_RIGHT, title);
+              it.filled_rectangle(123, 78, 174, 2, id(lotr_frame));
+              it.filled_triangle(297, 74, 297, 86, 309, 80, id(lotr_accent));
+              if (nav) {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TEMP");
+                it.print(41, 197, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "LIGHT");
+                it.print(41, 253, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "TOOL");
+              } else {
+                it.print(41, 141, id(font_lotr), id(lotr_bright), TextAlign::CENTER, "BACK");
+              }
+              return;
+            }
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
