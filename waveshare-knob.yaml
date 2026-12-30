@@ -183,8 +183,9 @@ font:
 # RGB565 embeds at ~2.6 MB of flash; the board has 16 MB.
 # NOTE: command-badge.gif must sit alongside this YAML in the ESPHome
 # config folder, same as the old badge-avatar.png did.
-animation:
-  - file: command-badge.gif
+image:
+  - platform: animation
+    file: command-badge.gif
     id: badge_avatar
     type: RGB565
     resize: 240x240
