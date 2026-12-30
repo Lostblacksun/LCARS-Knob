@@ -41,7 +41,7 @@ redraws only on change, idle backlight dim.
 
 1. Copy `waveshare-knob.yaml` and `command-badge.gif` into your
    ESPHome config folder (the GIF must sit beside the YAML).
-2. Add the three secrets from `secrets.yaml.example` to your
+2. Add the four secrets from `secrets.yaml.example` to your
    `secrets.yaml` (Wi-Fi SSID/password, API encryption key).
 3. Edit the substitutions at the top of the YAML: your weather and
    light entity IDs, temperature unit, timezone.
@@ -50,6 +50,16 @@ redraws only on change, idle backlight dim.
 5. In Home Assistant: Settings → Devices & Services → ESPHome →
    the knob → Configure → enable **"Allow the device to perform
    Home Assistant actions"** (required for light control).
+
+## Security notes
+
+- All credentials are `!secret` references; nothing sensitive is in
+  this repo. The fallback hotspot is password-protected — do not
+  remove that password, an open AP with a captive portal is an
+  invitation.
+- The external encoder component is pinned to a specific commit,
+  never a moving branch. Review before bumping the pin.
+- OTA and the Home Assistant API are encrypted (shared API key).
 
 ## Notes
 
