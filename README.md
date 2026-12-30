@@ -18,7 +18,9 @@ LCARS terminal for Home Assistant.
   Tap the value to toggle the light.
 - **LIGHT** — bedroom light: turn the knob or tap the slider to dim,
   OFF/ON pill buttons.
-- **TOOL** — knob screen backlight: turn or tap the slider (persisted).
+- **TOOL** — knob screen backlight: turn or tap the slider (persisted),
+  plus a **THEME** button switching LCARS ⇄ Lord of the Rings
+  (bronze/ember palette, Eye of Sauron standby; persisted).
 - **Standby** — after 60 s idle, a rotating command badge; backlight
   dims, any tap or turn wakes to the clock.
 
@@ -39,7 +41,7 @@ redraws only on change, idle backlight dim.
 
 ## Setup
 
-1. Copy `waveshare-knob.yaml` and `command-badge.gif` into your
+1. Copy `waveshare-knob.yaml`, `command-badge.gif` and `eye.gif` into your
    ESPHome config folder (the GIF must sit beside the YAML).
 2. Add the four secrets from `secrets.yaml.example` to your
    `secrets.yaml` (Wi-Fi SSID/password, API encryption key).
