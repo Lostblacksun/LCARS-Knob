@@ -181,8 +181,12 @@ font:
   # Cinzel: engraved Roman capitals for the LOTR theme.
   - file: "gfonts://Cinzel"
     id: font_lotr
-    size: 19
+    size: 17
     glyphs: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
+  - file: "gfonts://Cinzel"
+    id: font_lotr_big
+    size: 84
+    glyphs: "0123456789.-°%:"
   - file: "gfonts://Antonio"
     id: font_clock
     size: 100
@@ -573,7 +577,7 @@ display:
             it.print(192, 190, id(font_label), c_prim(),
                      TextAlign::CENTER, "temperature...");
           } else {
-            it.printf(297, 166, id(font_temp), c_accent(),
+            it.printf(297, 166, id(theme_lotr) ? id(font_lotr_big) : id(font_temp), c_accent(),
                       TextAlign::CENTER_RIGHT, "%.1f${temp_unit}",
                       id(ha_temperature).state);
           }
@@ -706,7 +710,7 @@ display:
             }
           };
           frame("BEDROOM", false);
-          it.printf(192, 162, id(font_temp), c_accent(),
+          it.printf(192, 162, id(theme_lotr) ? id(font_lotr_big) : id(font_temp), c_accent(),
                     TextAlign::CENTER, "%d%%", id(brightness_pct));
           label_row(216, "BRIGHTNESS");
           slider(id(brightness_pct));
@@ -842,7 +846,7 @@ display:
             }
           };
           frame("SCREEN", false);
-          it.printf(192, 162, id(font_temp), c_accent(),
+          it.printf(192, 162, id(theme_lotr) ? id(font_lotr_big) : id(font_temp), c_accent(),
                     TextAlign::CENTER, "%d%%", id(backlight_pct));
           label_row(216, "BACKLIGHT");
           slider(id(backlight_pct));
