@@ -283,49 +283,49 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
-            it.filled_circle(292, 42, 42, id(lcars_blue));
-            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
+            it.filled_circle(303, 26, 42, id(lcars_blue));
+            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
               // Inner concave elbow curve, centre (98,122), r=38.
-              it.filled_triangle(98, 122,
-                                 98 + (int) (38 * cosf(t0)),
-                                 122 + (int) (38 * sinf(t0)),
-                                 98 + (int) (38 * cosf(t1)),
-                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+              it.filled_triangle(109, 106,
+                                 109 + (int) (38 * cosf(t0)),
+                                 106 + (int) (38 * sinf(t0)),
+                                 109 + (int) (38 * cosf(t1)),
+                                 106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
-            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
-            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
-            it.print(198, 42, id(font_lcars), Color::BLACK,
+            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
+            it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
             if (!nav) {
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
             }
             if (nav) {
               // Screen selections in the frame column (tap targets).
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
                        TextAlign::CENTER, "LIGHT");
-              it.print(30, 269, id(font_lcars), Color::BLACK,
+              it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
@@ -389,49 +389,49 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
-            it.filled_circle(292, 42, 42, id(lcars_blue));
-            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
+            it.filled_circle(303, 26, 42, id(lcars_blue));
+            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
               // Inner concave elbow curve, centre (98,122), r=38.
-              it.filled_triangle(98, 122,
-                                 98 + (int) (38 * cosf(t0)),
-                                 122 + (int) (38 * sinf(t0)),
-                                 98 + (int) (38 * cosf(t1)),
-                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+              it.filled_triangle(109, 106,
+                                 109 + (int) (38 * cosf(t0)),
+                                 106 + (int) (38 * sinf(t0)),
+                                 109 + (int) (38 * cosf(t1)),
+                                 106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
-            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
-            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
-            it.print(198, 42, id(font_lcars), Color::BLACK,
+            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
+            it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
             if (!nav) {
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
             }
             if (nav) {
               // Screen selections in the frame column (tap targets).
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
                        TextAlign::CENTER, "LIGHT");
-              it.print(30, 269, id(font_lcars), Color::BLACK,
+              it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
@@ -493,49 +493,49 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
-            it.filled_circle(292, 42, 42, id(lcars_blue));
-            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
+            it.filled_circle(303, 26, 42, id(lcars_blue));
+            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
               // Inner concave elbow curve, centre (98,122), r=38.
-              it.filled_triangle(98, 122,
-                                 98 + (int) (38 * cosf(t0)),
-                                 122 + (int) (38 * sinf(t0)),
-                                 98 + (int) (38 * cosf(t1)),
-                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+              it.filled_triangle(109, 106,
+                                 109 + (int) (38 * cosf(t0)),
+                                 106 + (int) (38 * sinf(t0)),
+                                 109 + (int) (38 * cosf(t1)),
+                                 106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
-            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
-            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
-            it.print(198, 42, id(font_lcars), Color::BLACK,
+            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
+            it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
             if (!nav) {
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
             }
             if (nav) {
               // Screen selections in the frame column (tap targets).
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
                        TextAlign::CENTER, "LIGHT");
-              it.print(30, 269, id(font_lcars), Color::BLACK,
+              it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
@@ -594,49 +594,49 @@ display:
             // Thick top frame bleeding off the round display, so no
             // straight line shows across the top. 6px black gaps
             // segment the frame itself (frame spacing).
-            it.filled_rectangle(0, 0, 60, 360, id(lcars_blue));
-            it.filled_rectangle(0, 0, 292, 84, id(lcars_blue));
-            it.filled_circle(292, 42, 42, id(lcars_blue));
-            it.filled_rectangle(60, 84, 38, 38, id(lcars_blue));
+            it.filled_rectangle(11, 0, 60, 360, id(lcars_blue));
+            it.filled_rectangle(11, -16, 292, 84, id(lcars_blue));
+            it.filled_circle(303, 26, 42, id(lcars_blue));
+            it.filled_rectangle(71, 68, 38, 38, id(lcars_blue));
             for (int i = 0; i < 16; i++) {
               float t0 = 3.14159f + i * 3.14159f / 32.0f;
               float t1 = 3.14159f + (i + 1) * 3.14159f / 32.0f;
               // Inner concave elbow curve, centre (98,122), r=38.
-              it.filled_triangle(98, 122,
-                                 98 + (int) (38 * cosf(t0)),
-                                 122 + (int) (38 * sinf(t0)),
-                                 98 + (int) (38 * cosf(t1)),
-                                 122 + (int) (38 * sinf(t1)), Color::BLACK);
+              it.filled_triangle(109, 106,
+                                 109 + (int) (38 * cosf(t0)),
+                                 106 + (int) (38 * sinf(t0)),
+                                 109 + (int) (38 * cosf(t1)),
+                                 106 + (int) (38 * sinf(t1)), Color::BLACK);
             }
             // Column segments with frame-spacing gaps.
-            it.filled_rectangle(0, 132, 60, 50, id(lcars_med_dark_blue));
-            it.filled_rectangle(0, 188, 60, 50, id(lcars_dark_gray));
-            it.filled_rectangle(0, 244, 60, 50, id(lcars_accent));
-            it.filled_rectangle(0, 126, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 182, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 238, 60, 6, Color::BLACK);
-            it.filled_rectangle(0, 294, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 116, 60, 50, id(lcars_med_dark_blue));
+            it.filled_rectangle(11, 172, 60, 50, id(lcars_dark_gray));
+            it.filled_rectangle(11, 228, 60, 50, id(lcars_accent));
+            it.filled_rectangle(11, 110, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 166, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 222, 60, 6, Color::BLACK);
+            it.filled_rectangle(11, 278, 60, 6, Color::BLACK);
             // Arm end segment, separated by a frame-spacing gap.
-            it.filled_rectangle(212, 0, 80, 84, id(lcars_med_dark_blue));
-            it.filled_circle(292, 42, 42, id(lcars_med_dark_blue));
-            it.filled_rectangle(206, 0, 6, 84, Color::BLACK);
-            it.print(198, 42, id(font_lcars), Color::BLACK,
+            it.filled_rectangle(223, -16, 80, 84, id(lcars_med_dark_blue));
+            it.filled_circle(303, 26, 42, id(lcars_med_dark_blue));
+            it.filled_rectangle(217, -16, 6, 84, Color::BLACK);
+            it.print(209, 26, id(font_lcars), Color::BLACK,
                      TextAlign::CENTER_RIGHT, title);
             // Thin segmented bar under the arm.
-            it.filled_rectangle(112, 94, 72, 8, id(lcars_primary_gray));
-            it.filled_rectangle(190, 94, 52, 8, id(lcars_med_dark_blue));
-            it.filled_rectangle(248, 94, 38, 8, id(lcars_dark_gray));
+            it.filled_rectangle(123, 78, 72, 8, id(lcars_primary_gray));
+            it.filled_rectangle(201, 78, 52, 8, id(lcars_med_dark_blue));
+            it.filled_rectangle(259, 78, 38, 8, id(lcars_dark_gray));
             if (!nav) {
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "BACK");
             }
             if (nav) {
               // Screen selections in the frame column (tap targets).
-              it.print(30, 157, id(font_lcars), Color::BLACK,
+              it.print(41, 141, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TEMP");
-              it.print(30, 213, id(font_lcars), id(lcars_bright_blue),
+              it.print(41, 197, id(font_lcars), id(lcars_bright_blue),
                        TextAlign::CENTER, "LIGHT");
-              it.print(30, 269, id(font_lcars), Color::BLACK,
+              it.print(41, 253, id(font_lcars), Color::BLACK,
                        TextAlign::CENTER, "TOOL");
             }
           };
@@ -749,16 +749,16 @@ touchscreen:
                 auto *pg = id(knob_lcd).get_active_page();
                 int x = id(touch_last_x), y = id(touch_last_y);
                 if (pg == id(page_clock)) {
-                  if (x < 70 && y >= 126 && y < 182) {
+                  if (x < 81 && y >= 110 && y < 166) {
                     id(swipe_target) = 0;        // TEMP
-                  } else if (x < 70 && y >= 182 && y < 238) {
+                  } else if (x < 81 && y >= 166 && y < 222) {
                     id(swipe_target) = 1;        // LIGHT
-                  } else if (x < 70 && y >= 238) {
+                  } else if (x < 81 && y >= 222) {
                     id(swipe_target) = 3;        // TOOL
                   } else {
                     id(swipe_target) = 9;        // no-op
                   }
-                } else if (x < 70 && y >= 126 && y < 182) {
+                } else if (x < 81 && y >= 110 && y < 166) {
                   id(swipe_target) = 2;          // BACK in frame
                 } else if (pg == id(page_brightness)) {
                   if (y >= 246 && y <= 276) {    // slider
