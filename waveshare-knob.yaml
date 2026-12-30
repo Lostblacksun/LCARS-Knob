@@ -26,7 +26,7 @@ substitutions:
   # Bedroom light the knob dims/toggles.
   light_entity: light.light_bedroom
   # Shown after the number. Use "°F" if your sensor reports Fahrenheit.
-  # Just the degree symbol, no C.
+  # Just the degree symbol; no C.
   temp_unit: "°"
   # Brightness change per knob click, in percent.
   brightness_step: "5"
@@ -78,6 +78,7 @@ wifi:
   # Fallback hotspot if Wi-Fi connection fails
   ap:
     ssid: "${friendly_name} Fallback"
+    password: !secret fallback_ap_password
 
 captive_portal:
 
@@ -88,8 +89,10 @@ external_components:
   - source:
       type: git
       url: https://github.com/KrX3D/WaveShare-Knob-Esp32S3
-      ref: main
-    refresh: 1d
+      # Pinned to a commit: never track a moving branch for
+      # code that runs on the device.
+      ref: 74511f2260e3e7ce3c84ca3136569307cfb8b26b
+    refresh: never
     components: [rotary_encoder_custom]
 
 globals:
@@ -175,8 +178,9 @@ font:
     size: 100
     glyphs: "0123456789:-"
 
-# Rotating command badge animation for the standby page.
-# 24 frames at 240x240, black background.
+# badge's animated avatar (dark idle loop, black background so it blends
+# into the page inside the LCARS porthole ring). 24 frames at 240x240
+# RGB565 embeds at ~2.6 MB of flash; the board has 16 MB.
 # NOTE: command-badge.gif must sit alongside this YAML in the ESPHome
 # config folder, same as the old badge-avatar.png did.
 animation:
