@@ -196,7 +196,7 @@ animation:
   - file: eye.gif
     id: eye_avatar
     type: RGB565
-    resize: 200x200
+    resize: 240x240
 
 # Advance the avatar animation, but only while the badge page is showing.
 interval:
