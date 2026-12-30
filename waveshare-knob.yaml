@@ -434,12 +434,12 @@ display:
           if (!now.is_valid()) {
             it.print(192, 128, id(font_lcars), c_bright(),
                      TextAlign::CENTER, "SYNCING");
-            it.print(192, 190, id(font_clock), c_prim(),
+            it.print(192, 190, id(theme_lotr) ? id(font_lotr_big) : id(font_clock), c_prim(),
                      TextAlign::CENTER, "--:--");
           } else {
             it.print(192, 126, id(font_label), c_prim(),
                      TextAlign::CENTER, now.strftime("%a %d %b").c_str());
-            it.print(192, 194, id(font_clock), c_accent(),
+            it.print(192, 194, id(theme_lotr) ? id(font_lotr_big) : id(font_clock), c_accent(),
                      TextAlign::CENTER, now.strftime("%H:%M").c_str());
           }
           
