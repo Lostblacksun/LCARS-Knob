@@ -206,7 +206,12 @@ interval:
           condition:
             display.is_displaying_page: page_badge
           then:
-            - animation.next_frame: badge_avatar
+            - if:
+                condition: {lambda: 'return id(theme_lotr);'}
+                then:
+                  - animation.next_frame: eye_avatar
+                else:
+                  - animation.next_frame: badge_avatar
             - component.update: knob_lcd
   # Tick the clock page once a second while it's showing.
   - interval: 1s
