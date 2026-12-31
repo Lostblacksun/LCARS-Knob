@@ -28,6 +28,8 @@ substitutions:
   # Shown after the number. Use "°F" if your sensor reports Fahrenheit.
   # Just the degree symbol; no C.
   temp_unit: "°"
+  # Your timezone (IANA name) for the clock.
+  timezone: America/Vancouver
   # Brightness change per knob click, in percent.
   brightness_step: "5"
   # Idle time before the standby badge page appears. Any tap or turn
@@ -213,7 +215,7 @@ interval:
 time:
   - platform: homeassistant
     id: ha_time
-    timezone: America/Vancouver
+    timezone: ${timezone}
 
 # LCARS Picard palette (the cooler blue/gray variant used in
 # Home Assistant; colors from thelcars.com color guide). Tweak here —
