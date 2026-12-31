@@ -15,7 +15,7 @@ LCARS terminal for Home Assistant.
 - **CLOCK** (primary) — date and 24-hour time. The left frame column
   holds the screen selections: **TEMP**, **LIGHT**, **TOOL**.
 - **TEMP** — outside temperature from a Home Assistant weather entity.
-  Tap the value to toggle the light.
+  Display only; light control lives on the LIGHT screen.
 - **LIGHT** — bedroom light: turn the knob or tap the slider to dim,
   OFF/ON pill buttons.
 - **TOOL** — knob screen backlight: turn or tap the slider (persisted).
@@ -42,7 +42,9 @@ redraws only on change, idle backlight dim.
 1. Copy `waveshare-knob.yaml` and `command-badge.gif` into your
    ESPHome config folder (the GIF must sit beside the YAML).
 2. Add the four secrets from `secrets.yaml.example` to your
-   `secrets.yaml` (Wi-Fi SSID/password, API encryption key).
+   `secrets.yaml`: Wi-Fi SSID, Wi-Fi password, API encryption key,
+   and the fallback hotspot password (8+ characters — WPA rejects
+   shorter, and the config will not compile without it).
 3. Edit the substitutions at the top of the YAML: your weather and
    light entity IDs, temperature unit, timezone.
 4. First flash over USB (USB-A to USB-C cable works best; flip the
