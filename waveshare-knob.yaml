@@ -851,7 +851,7 @@ touchscreen:
             - if:
                 condition: {lambda: 'return id(swipe_target) == 11;'}
                 then:
-                  - display.page.show: page_standby
+                  - display.page.show: page_badge
                   - component.update: knob_lcd
                   - light.turn_on:
                       id: backlight
