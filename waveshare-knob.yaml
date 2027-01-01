@@ -371,7 +371,7 @@ display:
                      TextAlign::CENTER, "--:--");
           } else {
             it.print(192, 126, id(font_label), id(lcars_primary_gray),
-                     TextAlign::CENTER, now.strftime("%a %d %b").c_str());
+                     TextAlign::CENTER, now.strftime("%Y %m %d").c_str());
             it.print(192, 194, id(font_clock), id(lcars_accent),
                      TextAlign::CENTER, now.strftime("%H:%M").c_str());
           }
