@@ -764,7 +764,7 @@ touchscreen:
                   } else if (x < 81 && y >= 222) {
                     id(swipe_target) = 3;        // TOOL
                   } else {
-                    id(swipe_target) = 9;        // no-op
+                    id(swipe_target) = 11;       // tap clock face: standby
                   }
                 } else if (x < 81 && y >= 110 && y < 166) {
                   id(swipe_target) = 2;          // BACK in frame
@@ -848,6 +848,14 @@ touchscreen:
                       id: backlight
                       brightness: !lambda 'return id(backlight_pct) / 100.0f;'
                   - component.update: knob_lcd
+            - if:
+                condition: {lambda: 'return id(swipe_target) == 11;'}
+                then:
+                  - display.page.show: page_standby
+                  - component.update: knob_lcd
+                  - light.turn_on:
+                      id: backlight
+                      brightness: 40%
             - if:
                 condition: {lambda: 'return id(swipe_target) == -1;'}
                 then:
